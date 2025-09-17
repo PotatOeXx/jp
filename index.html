@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Secure Access — Login</title>
+  <style>
+    :root{ --gold:#cba14b; --bg:#0b0b0d; --card:#121214; --accent:#1f1f22; }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#020203 0%,#0b0b0d 100%); color:#e8e8e8}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:40px}
+
+    .card{width:420px;max-width:92%;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:14px;padding:28px;box-shadow:0 10px 30px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.03)}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#ffd88f);display:flex;align-items:center;justify-content:center;color:#111;font-weight:700}
+    h1{font-size:20px;margin:0}
+    p.sub{margin:4px 0 18px;color:#bdbdbd;font-size:13px}
+
+    label{display:block;font-size:13px;margin-bottom:6px;color:#cfcfcf}
+    input[type=text],input[type=password]{width:100%;padding:11px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;margin-bottom:12px}
+    .actions{display:flex;gap:12px;align-items:center}
+    button.btn{flex:1;padding:11px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--gold),#f0c76b);color:#111;font-weight:700;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:9px 12px;border-radius:10px;color:#ddd;cursor:pointer}
+    .small{font-size:13px;color:#bfbfbf;margin-top:12px;text-align:center}
+
+    /* Video overlay */
+    .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center, rgba(0,0,0,0.55), rgba(0,0,0,0.85));z-index:9999}
+    .overlay.show{display:flex}
+    .video-wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+    video{width:100%;height:100%;object-fit:cover}
+    .overlay .controls{position:absolute;left:16px;bottom:16px;display:flex;gap:8px}
+    .overlay .controls button{padding:10px 12px;border-radius:8px;border:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(6px);color:#fff;cursor:pointer}
+
+    /* subtle animation on login */
+    .fade-in{animation:fadeIn .45s ease both}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card fade-in">
+      <div class="brand">
+        <div class="logo">LP</div>
+        <div>
+          <h1>Secure Student Portal</h1>
+          <p class="sub">Enter your campus login to continue</p>
+        </div>
+      </div>
+
+      <form id="loginForm" autocomplete="off">
+        <label for="user">Username or Student ID</label>
+        <input id="user" name="user" type="text" required />
+
+        <label for="pass">Password</label>
+        <input id="pass" name="pass" type="password" required />
+
+        <div class="actions">
+          <button type="submit" class="btn">Sign In</button>
+          <button type="button" class="ghost" id="demoBtn">Demo</button>
+        </div>
+      </form>
+
+      <div class="small">Forgot password? Contact IT •</div>
+    </div>
+  </div>
+
+  <!-- VIDEO OVERLAY -->
+  <div id="overlay" class="overlay" aria-hidden="true">
+    <div class="video-wrap">
+      <video id="prankVideo" playsinline>
+        <source src="76e4de0e-4efb-4595-b287-f2311c918b23.mp4" type="video/mp4">
+        Your browser does not support HTML5 video.
+      </video>
+
+      <div class="controls">
+        <button id="closeBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const overlay = document.getElementById('overlay');
+    const video = document.getElementById('prankVideo');
+    const closeBtn = document.getElementById('closeBtn');
+    const demoBtn = document.getElementById('demoBtn');
+
+    function showPrank() {
+      overlay.classList.add('show');
+      overlay.setAttribute('aria-hidden', 'false');
+      
+      // Reset video to beginning and play with sound
+      video.currentTime = 0;
+      const playPromise = video.play();
+      
+      if (playPromise !== undefined) {
+        playPromise.catch((err) => {
+          console.warn('Autoplay with sound failed:', err);
+          // If autoplay with sound fails, try playing muted
+          video.muted = true;
+          video.play().catch((e) => {
+            console.warn('Even muted autoplay failed:', e);
+          });
+        });
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const signBtn = form.querySelector('button[type=submit]');
+      signBtn.disabled = true;
+      signBtn.textContent = 'Verifying...';
+      setTimeout(() => {
+        signBtn.disabled = false;
+        signBtn.textContent = 'Sign In';
+        showPrank();
+      }, 900);
+    });
+
+    demoBtn.addEventListener('click', () => {
+      showPrank();
+    });
+
+    closeBtn.addEventListener('click', () => {
+      video.pause();
+      overlay.classList.remove('show');
+      overlay.setAttribute('aria-hidden', 'true');
+    });
+
+    overlay.addEventListener('click', (evt) => {
+      if (evt.target === overlay) {
+        video.pause();
+        overlay.classList.remove('show');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.classList.contains('show')) {
+        video.pause();
+        overlay.classList.remove('show');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+    });
+  </script>
+</body>
+</html>
